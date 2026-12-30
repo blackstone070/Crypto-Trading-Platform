@@ -1,55 +1,25 @@
-**Crypto-Trading-Platform: Devesh Simulation**
-A high-performance C++ simulation of a cryptocurrency trading platform. This project implements a full order book system, a matching engine for bids and asks, and a wallet management system to track assets across trades.
+# Crypto Exchange Simulator
 
-** Features**
-Order Book Management: Efficiently stores and sorts market orders using std::vector and custom sorting algorithms.
+A command-line trading simulator in C++. It replays order data from a CSV file, lets you place bids and asks, matches them at each time step, and tracks your balances in a wallet.
 
-Matching Engine: Implements a price-time priority algorithm to match buyers (bids) and sellers (asks) based on compatible price points.
+## How it works
 
-Wallet System: A secure asset management class using std::map<std::string, double> to handle multiple currencies and validate transaction sufficiency.
+| Part | Role |
+|---|---|
+| `CSVReader` | Parses the order file |
+| `OrderBook` | Filters orders and matches asks (lowest first) with bids (highest first), including partial fills |
+| `Wallet` | Holds balances and rejects orders you cannot fund |
+| `DeveshMain` | Menu and simulation loop |
 
-CSV Data Integration: High-speed parsing of historical market data from CSV files.
+## Run it
 
-Error Handling: Robust input validation using C++ exceptions and logical flow control to prevent invalid trades or negative balances.
-
-**Technical Implementation**
-Key Components
-OrderBook: The core data structure that manages all market entries.
-
-Wallet: Handles currency insertion, removal, and balance checking.
-
-CSVReader: A utility class designed to transform raw log data into OrderBookEntry objects.
-
-DeveshMain: The primary controller that handles the terminal user interface and program flow.
-
-Logic Highlights
-Static vs Non-Static: Utilizes static functions for utility tasks that don't require object state and non-static functions for instance-specific operations.
-
-Optimized Sorting: Uses a pipeline of appending new orders to the end of the collection followed by a chronological sort to ensure market integrity.
-
-** Prerequisites**
-To run this simulation, you will need:
-
-A C++ compiler (GCC/MinGW, Clang, or MSVC)
-
-Standard Template Library (STL) support
-
- **Installation & Running**
-Clone the repository:
-
+```bash
 git clone https://github.com/blackstone070/Crypto-Trading-Platform.git
+cd Crypto-Trading-Platform
+g++ -std=c++17 main.cpp OrderBook.cpp OrderBookEntry.cpp CSVReader.cpp Wallet.cpp DeveshMain.cpp -o simulator
+./simulator
+```
 
+The wallet starts with 10 BTC. Enter orders as `product,price,amount`, for example `ETH/BTC,0.023,0.5`, then choose `6` to match them and move to the next time step.
 
-Navigate to the source directory:
-cd Crypto-Trading-Platform/src
-
-
-Compile the project:
-g++ main.cpp OrderBook.cpp OrderBookEntry.cpp CSVReader.cpp Wallet.cpp DeveshMain.cpp -o DeveshSim
-Run the simulation:
-
-./DeveshSim
-**Testing**
-The platform was tested using:
-Unit Tests: Hard-coded datasets were used to verify the Wallet and Matching Engine logic in isolation.
-Edge Case Verification: Handled zero-value initializations and negative amount exceptions to ensure system stability.
+Orders are kept in one sorted vector, which is simple but slow for large files. For a design built around price levels, see [HFT-Order-Book-Engine](https://github.com/blackstone070/HFT-Order-Book-Engine).
